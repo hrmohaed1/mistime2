@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>Exam Smart Board</title>
+
+<style>
+body {
+    font-family: "Segoe UI", Arial;
+    margin: 0;
+    background: #0f172a;
+    color: white;
+    text-align: center;
+}
+
+/* HEADER */
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px;
+    background: #1e293b;
+}
+
+.header img {
+    height: 70px;
+}
+
+.title {
+    font-size: 28px;
+    font-weight: bold;
+}
+
+/* CLOCK */
+.clock {
+    font-size: 90px;
+    margin-top: 20px;
+    color: #22c55e;
+}
+
+/* CONTROLS */
+.controls {
+    margin-top: 30px;
+}
+
+select {
+    font-size: 22px;
+    padding: 12px;
+    margin: 10px;
+    border-radius: 10px;
+    border: none;
+    min-width: 220px;
+}
+
+/* BUTTONS */
+button {
+    font-size: 22px;
+    padding: 15px 30px;
+    margin: 10px;
+    border-radius: 12px;
+    border: none;
+    cursor: pointer;
+}
+
+.start {
+    background: #16a34a;
+    color: white;
+}
+
+.fullscreen {
+    background: #2563eb;
+    color: white;
+}
+
+.reset {
+    background: #dc2626;
+    color: white;
+}
+
+/* REMAINING */
+.remaining {
+    font-size: 80px;
+    margin-top: 30px;
+    color: #facc15;
+}
+
+.info {
+    font-size: 28px;
+    margin-top: 10px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="header">
+    <img src="school_logo.png">
+    <div class="title">نظام الاختبار - Exam System</div>
+    <img src="ministry_logo.png">
+</div>
+
+<div class="clock" id="clock">00:00</div>
+
+<div class="controls">
+
+<select id="subject">
+    <option>Mathematics</option>
+    <option>Science</option>
+    <option>English</option>
+    <option>Computer</option>
+    <option>Arabic</option>
+    <option>French</option>
+    <option>Social Studies</option>
+    <option>Islamic Studies</option>
+</select>
+
+<select id="grade">
+    <option>Grade 4</option>
+    <option>Grade 5</option>
+    <option>Grade 6</option>
+    <option>Grade 7</option>
+    <option>Grade 8</option>
+    <option>Grade 9</option>
+    <option>Grade 10</option>
+    <option>Grade 11</option>
+    <option>Grade 12</option>
+</select>
+
+<select id="duration">
+    <option value="60">1 Hour</option>
+    <option value="90">1.5 Hours</option>
+    <option value="120">2 Hours</option>
+</select>
+
+<br>
+
+<button class="start" onclick="startExam()">Start</button>
+<button class="reset" onclick="resetExam()">Reset</button>
+<button class="fullscreen" onclick="goFullScreen()">Full Screen</button>
+
+</div>
+
+<div class="info" id="info"></div>
+
+<div class="remaining" id="remaining">00:00</div>
+
+<script>
+
+// CLOCK
+function updateClock() {
+    let now = new Date();
+    let h = String(now.getHours()).padStart(2,'0');
+    let m = String(now.getMinutes()).padStart(2,'0');
+    document.getElementById("clock").innerText = h + ":" + m;
+}
+setInterval(updateClock, 1000);
+
+// TIMER
+let timer;
+let endTime;
+
+function startExam() {
+
+    let subject = document.getElementById("subject").value;
+    let grade = document.getElementById("grade").value;
+    let duration = document.getElementById("duration").value;
+
+    // قفل الاختيارات
+    document.getElementById("subject").disabled = true;
+    document.getElementById("grade").disabled = true;
+    document.getElementById("duration").disabled = true;
+
+    document.getElementById("info").innerText =
+        grade + " | " + subject;
+
+    endTime = new Date().getTime() + duration * 60000;
+
+    clearInterval(timer);
+
+    timer = setInterval(() => {
+
+        let now = new Date().getTime();
+        let diff = endTime - now;
+
+        if (diff <= 0) {
+            clearInterval(timer);
+            document.getElementById("remaining").innerText = "انتهى الوقت";
+            return;
+        }
+
+        let min = Math.floor(diff / 60000);
+        let sec = Math.floor((diff % 60000) / 1000);
+
+        document.getElementById("remaining").innerText =
+            String(min).padStart(2,'0') + ":" +
+            String(sec).padStart(2,'0');
+
+    }, 1000);
+}
+
+// RESET
+function resetExam() {
+    clearInterval(timer);
+    document.getElementById("remaining").innerText = "00:00";
+    document.getElementById("info").innerText = "";
+
+    document.getElementById("subject").disabled = false;
+    document.getElementById("grade").disabled = false;
+    document.getElementById("duration").disabled = false;
+}
+
+// FULL SCREEN
+function goFullScreen() {
+    document.documentElement.requestFullscreen();
+}
+
+</script>
+
+</body>
+</html>
